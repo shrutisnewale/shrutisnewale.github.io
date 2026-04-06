@@ -1,0 +1,593 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>Case Study — Visual Expectation Gap AI | Shruti Newale</title>
+<link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=DM+Sans:ital,wght@0,300;0,400;0,500;0,700;1,300&display=swap" rel="stylesheet"/>
+<style>
+  :root {
+    --red: #E50914;
+    --red-dim: #b3070f;
+    --black: #0a0a0a;
+    --surface: #141414;
+    --surface2: #1e1e1e;
+    --border: #2a2a2a;
+    --white: #f5f5f1;
+    --muted: #a0a0a0;
+    --font-display: 'Bebas Neue', sans-serif;
+    --font-body: 'DM Sans', sans-serif;
+  }
+
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+  html { scroll-behavior: smooth; }
+  body {
+    background: var(--black);
+    color: var(--white);
+    font-family: var(--font-body);
+    font-weight: 300;
+    line-height: 1.6;
+    overflow-x: hidden;
+  }
+
+  body::before {
+    content: '';
+    position: fixed; inset: 0;
+    background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noise'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noise)' opacity='0.04'/%3E%3C/svg%3E");
+    pointer-events: none; z-index: 0;
+  }
+
+  /* NAV */
+  nav {
+    position: fixed; top: 0; left: 0; right: 0; z-index: 100;
+    display: flex; align-items: center; justify-content: space-between;
+    padding: 20px 60px;
+    background: rgba(10,10,10,0.95);
+    border-bottom: 1px solid var(--border);
+  }
+  .nav-logo { font-family: var(--font-display); font-size: 1.4rem; color: var(--red); text-decoration: none; letter-spacing: 0.08em; }
+  .nav-back { font-size: 0.78rem; font-weight: 500; letter-spacing: 0.12em; text-transform: uppercase; color: var(--muted); text-decoration: none; transition: color 0.2s; }
+  .nav-back:hover { color: var(--white); }
+
+  /* HERO */
+  .cs-hero {
+    padding: 160px 60px 80px;
+    position: relative; z-index: 2;
+    border-bottom: 1px solid var(--border);
+    background: radial-gradient(ellipse 50% 60% at 80% 50%, rgba(229,9,20,0.1) 0%, transparent 70%);
+  }
+
+  .cs-badge {
+    display: inline-block;
+    background: var(--red);
+    color: var(--white);
+    font-size: 0.65rem; font-weight: 700;
+    letter-spacing: 0.18em; text-transform: uppercase;
+    padding: 5px 12px; margin-bottom: 24px;
+  }
+
+  .cs-title {
+    font-family: var(--font-display);
+    font-size: clamp(3rem, 8vw, 6.5rem);
+    line-height: 0.93; letter-spacing: 0.02em;
+    color: var(--white); margin-bottom: 32px;
+    max-width: 900px;
+  }
+  .cs-title span { color: var(--red); }
+
+  .cs-meta {
+    display: flex; gap: 40px; flex-wrap: wrap;
+    margin-bottom: 32px;
+  }
+  .cs-meta-item {}
+  .cs-meta-label { font-size: 0.65rem; font-weight: 600; letter-spacing: 0.15em; text-transform: uppercase; color: var(--red); margin-bottom: 4px; }
+  .cs-meta-value { font-size: 0.9rem; color: var(--muted); }
+
+  .cs-summary {
+    font-size: 1.1rem; color: var(--muted); line-height: 1.8;
+    max-width: 720px; border-left: 3px solid var(--red); padding-left: 24px;
+  }
+  .cs-summary strong { color: var(--white); font-weight: 500; }
+
+  /* MAIN LAYOUT */
+  .cs-body {
+    display: grid;
+    grid-template-columns: 1fr 300px;
+    gap: 0;
+    position: relative; z-index: 2;
+  }
+
+  /* CONTENT */
+  .cs-content { padding: 80px 60px; border-right: 1px solid var(--border); }
+
+  .cs-section { margin-bottom: 72px; }
+
+  .cs-eyebrow {
+    font-size: 0.65rem; font-weight: 600; letter-spacing: 0.2em; text-transform: uppercase;
+    color: var(--red); margin-bottom: 8px;
+  }
+
+  .cs-h2 {
+    font-family: var(--font-display);
+    font-size: 2.4rem; letter-spacing: 0.04em;
+    color: var(--white); margin-bottom: 24px; line-height: 1;
+  }
+
+  .cs-p {
+    font-size: 0.97rem; color: var(--muted); line-height: 1.85;
+    margin-bottom: 16px;
+  }
+  .cs-p strong { color: var(--white); font-weight: 500; }
+
+  /* PIPELINE DIAGRAM */
+  .pipeline {
+    display: flex; align-items: center;
+    gap: 0; margin: 40px 0; flex-wrap: wrap;
+  }
+
+  .pipeline-step {
+    background: var(--surface2);
+    border: 1px solid var(--border);
+    padding: 20px 20px;
+    flex: 1; min-width: 160px;
+    position: relative;
+    transition: border-color 0.3s;
+  }
+  .pipeline-step:hover { border-color: var(--red); }
+
+  .pipeline-num {
+    font-family: var(--font-display); font-size: 2rem;
+    color: var(--red); line-height: 1; margin-bottom: 8px;
+  }
+
+  .pipeline-name {
+    font-size: 0.78rem; font-weight: 600; letter-spacing: 0.1em;
+    text-transform: uppercase; color: var(--white); margin-bottom: 6px;
+  }
+
+  .pipeline-desc { font-size: 0.78rem; color: var(--muted); line-height: 1.5; }
+
+  .pipeline-arrow {
+    font-size: 1.2rem; color: var(--red);
+    padding: 0 8px; flex-shrink: 0;
+  }
+
+  .pipeline-output {
+    background: var(--red);
+    padding: 20px;
+    flex: 1; min-width: 160px;
+  }
+  .pipeline-output .pipeline-name { color: var(--white); }
+  .pipeline-output .pipeline-desc { color: rgba(255,255,255,0.7); }
+
+  /* KPI GRID */
+  .kpi-grid {
+    display: grid; grid-template-columns: repeat(2, 1fr);
+    gap: 16px; margin: 32px 0;
+  }
+
+  .kpi-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    padding: 24px;
+  }
+
+  .kpi-value {
+    font-family: var(--font-display); font-size: 2.2rem;
+    color: var(--red); line-height: 1; margin-bottom: 6px;
+  }
+
+  .kpi-label { font-size: 0.78rem; font-weight: 500; letter-spacing: 0.08em; text-transform: uppercase; color: var(--white); margin-bottom: 6px; }
+  .kpi-desc { font-size: 0.8rem; color: var(--muted); line-height: 1.5; }
+
+  /* ROADMAP */
+  .roadmap { display: flex; flex-direction: column; gap: 0; margin: 32px 0; }
+
+  .roadmap-phase {
+    display: flex; gap: 24px; align-items: flex-start;
+    padding: 20px 0; border-bottom: 1px solid var(--border);
+  }
+  .roadmap-phase:last-child { border-bottom: none; }
+
+  .phase-num {
+    font-family: var(--font-display); font-size: 1.8rem;
+    color: var(--red); line-height: 1; flex-shrink: 0; width: 40px;
+  }
+
+  .phase-name { font-size: 0.85rem; font-weight: 600; letter-spacing: 0.08em; text-transform: uppercase; color: var(--white); margin-bottom: 4px; }
+  .phase-desc { font-size: 0.82rem; color: var(--muted); line-height: 1.6; }
+
+  /* EVAL TABLE */
+  .eval-table { width: 100%; border-collapse: collapse; margin: 32px 0; }
+  .eval-table th {
+    background: var(--surface2); padding: 12px 16px;
+    font-size: 0.7rem; font-weight: 600; letter-spacing: 0.12em;
+    text-transform: uppercase; color: var(--red); text-align: left;
+    border-bottom: 1px solid var(--border);
+  }
+  .eval-table td {
+    padding: 14px 16px; font-size: 0.85rem; color: var(--muted);
+    border-bottom: 1px solid var(--border); line-height: 1.6;
+    vertical-align: top;
+  }
+  .eval-table td strong { color: var(--white); font-weight: 500; }
+  .eval-table tr:last-child td { border-bottom: none; }
+
+  /* SIDEBAR */
+  .cs-sidebar {
+    padding: 80px 32px;
+    position: sticky; top: 68px;
+    align-self: start;
+  }
+
+  .sidebar-section { margin-bottom: 48px; }
+
+  .sidebar-label {
+    font-size: 0.65rem; font-weight: 600; letter-spacing: 0.2em;
+    text-transform: uppercase; color: var(--red); margin-bottom: 16px;
+    padding-bottom: 8px; border-bottom: 1px solid var(--border);
+  }
+
+  .sidebar-tag-list { display: flex; flex-wrap: wrap; gap: 8px; }
+
+  .sidebar-tag {
+    border: 1px solid var(--border); color: var(--muted);
+    font-size: 0.68rem; letter-spacing: 0.06em; padding: 4px 10px; text-transform: uppercase;
+  }
+
+  .sidebar-outcomes { display: flex; flex-direction: column; gap: 12px; }
+
+  .sidebar-outcome {
+    display: flex; gap: 10px; align-items: flex-start;
+  }
+  .outcome-dot {
+    width: 8px; height: 8px; background: var(--red);
+    flex-shrink: 0; margin-top: 5px;
+  }
+  .outcome-text { font-size: 0.82rem; color: var(--muted); line-height: 1.5; }
+  .outcome-text strong { color: var(--white); font-weight: 500; }
+
+  .sidebar-nav { display: flex; flex-direction: column; gap: 10px; }
+  .sidebar-nav a {
+    font-size: 0.78rem; color: var(--muted); text-decoration: none;
+    transition: color 0.2s; letter-spacing: 0.04em;
+  }
+  .sidebar-nav a:hover { color: var(--red); }
+
+  /* FOOTER */
+  .cs-footer {
+    background: var(--surface); border-top: 1px solid var(--border);
+    padding: 60px; text-align: center; position: relative; z-index: 2;
+  }
+  .cs-footer-title { font-family: var(--font-display); font-size: 2.4rem; color: var(--white); margin-bottom: 16px; }
+  .cs-footer-title span { color: var(--red); }
+  .cs-footer p { font-size: 0.9rem; color: var(--muted); margin-bottom: 32px; }
+  .btn {
+    display: inline-flex; align-items: center; gap: 8px;
+    padding: 13px 28px; font-family: var(--font-body);
+    font-size: 0.82rem; font-weight: 500; letter-spacing: 0.08em;
+    text-transform: uppercase; text-decoration: none; cursor: pointer; border: none; transition: all 0.2s;
+  }
+  .btn-primary { background: var(--red); color: var(--white); }
+  .btn-primary:hover { background: var(--red-dim); transform: translateY(-2px); }
+  .btn-ghost { background: transparent; color: var(--white); border: 1px solid var(--border); }
+  .btn-ghost:hover { border-color: var(--white); transform: translateY(-2px); }
+
+  /* REVEAL */
+  .reveal { opacity: 0; transform: translateY(24px); transition: opacity 0.6s ease, transform 0.6s ease; }
+  .reveal.visible { opacity: 1; transform: translateY(0); }
+
+  @media (max-width: 900px) {
+    nav { padding: 16px 24px; }
+    .cs-hero { padding: 120px 24px 60px; }
+    .cs-body { grid-template-columns: 1fr; }
+    .cs-content { padding: 48px 24px; border-right: none; }
+    .cs-sidebar { display: none; }
+    .pipeline { flex-direction: column; }
+    .pipeline-arrow { transform: rotate(90deg); align-self: center; }
+    .kpi-grid { grid-template-columns: 1fr; }
+    .cs-footer { padding: 48px 24px; }
+  }
+</style>
+</head>
+<body>
+
+<nav>
+  <a class="nav-logo" href="index.html">SN</a>
+  <a class="nav-back" href="index.html">← Back to Portfolio</a>
+</nav>
+
+<!-- HERO -->
+<div class="cs-hero">
+  <span class="cs-badge">Case Study · Independent AI PM Project · 2026</span>
+  <h1 class="cs-title">VISUAL<br/><span>EXPECTATION</span><br/>GAP AI</h1>
+  <div class="cs-meta">
+    <div class="cs-meta-item">
+      <div class="cs-meta-label">Role</div>
+      <div class="cs-meta-value">End-to-End AI Product Manager</div>
+    </div>
+    <div class="cs-meta-item">
+      <div class="cs-meta-label">Domain</div>
+      <div class="cs-meta-value">Fashion E-Commerce · Returns Prevention</div>
+    </div>
+    <div class="cs-meta-item">
+      <div class="cs-meta-label">AI Stack</div>
+      <div class="cs-meta-value">Meta SAM · OpenAI CLIP · DistilBERT</div>
+    </div>
+    <div class="cs-meta-item">
+      <div class="cs-meta-label">Type</div>
+      <div class="cs-meta-value">Pre-Publish Quality Gate · SaaS</div>
+    </div>
+  </div>
+  <p class="cs-summary">
+    A <strong>pre-publish AI guardrail</strong> that scores how likely a product listing image is to disappoint customers — giving marketing teams the chance to <strong>fix misleading images before they drive returns.</strong> Built entirely by me, from problem framing through GTM.
+  </p>
+</div>
+
+<!-- BODY -->
+<div class="cs-body">
+
+  <!-- CONTENT -->
+  <div class="cs-content">
+
+    <!-- PROBLEM -->
+    <div class="cs-section reveal" id="problem">
+      <p class="cs-eyebrow">01 · Problem Framing</p>
+      <h2 class="cs-h2">THE RIGHT PROBLEM</h2>
+      <p class="cs-p">Fashion e-commerce has a <strong>returns crisis</strong> — industry data shows return rates between 20–40%, with logistics costs eating 15–30% of revenue. Most existing solutions try to fix returns after they happen: better reverse logistics, easier return flows, post-purchase surveys.</p>
+      <p class="cs-p"><strong>That's treating the symptom, not the cause.</strong> The root problem happens earlier: at the moment a marketing team publishes a product listing with images that don't accurately represent what the customer will receive.</p>
+      <p class="cs-p">The customer sees a product on a pristine white background, perfectly lit, beautifully styled. They receive something that looks different in real light, in real life. The gap between what they expected and what they got — the <em>Visual Expectation Gap</em> — is the actual driver of returns.</p>
+      <p class="cs-p"><strong>MVP Scope:</strong> A Return Risk Score (0–100) embedded in the publishing workflow. Before a listing goes live, the system flags it if images are likely to disappoint. Marketing teams see the score and can swap images or adjust the listing before any customer ever sees it.</p>
+    </div>
+
+    <!-- ARCHITECTURE -->
+    <div class="cs-section reveal" id="architecture">
+      <p class="cs-eyebrow">02 · AI Architecture</p>
+      <h2 class="cs-h2">THE PIPELINE</h2>
+      <p class="cs-p">The key design insight: you can't compare a <em>styled product photo</em> to a <em>real-life photo</em> directly — the backgrounds, lighting, and photography conditions add too much noise. The first stage strips all that away.</p>
+
+      <div class="pipeline">
+        <div class="pipeline-step">
+          <div class="pipeline-num">01</div>
+          <div class="pipeline-name">Meta SAM</div>
+          <div class="pipeline-desc">Segment Anything Model isolates the garment from background and lighting in both images — ensuring apple-to-apple comparison of actual apparel.</div>
+        </div>
+        <div class="pipeline-arrow">→</div>
+        <div class="pipeline-step">
+          <div class="pipeline-num">02</div>
+          <div class="pipeline-name">OpenAI CLIP</div>
+          <div class="pipeline-desc">Converts segmented garment images into visual fingerprints and scores how far apart the listing image and real product are.</div>
+        </div>
+        <div class="pipeline-arrow">→</div>
+        <div class="pipeline-step">
+          <div class="pipeline-num">03</div>
+          <div class="pipeline-name">DistilBERT</div>
+          <div class="pipeline-desc">Reads historical customer reviews to detect negativity signals — "not as pictured," "color different," "material disappointing."</div>
+        </div>
+        <div class="pipeline-arrow">→</div>
+        <div class="pipeline-output">
+          <div class="pipeline-num" style="color:white">⚡</div>
+          <div class="pipeline-name">Return Risk Index</div>
+          <div class="pipeline-desc">Weighted combination of all three scores. One number. One decision: publish or fix.</div>
+        </div>
+      </div>
+
+      <p class="cs-p">The weighting across the three stages was designed to be configurable — a brand selling luxury goods may weight the visual gap higher than NLP signals, while a fast-fashion brand might weight review patterns more heavily.</p>
+    </div>
+
+    <!-- ROADMAP -->
+    <div class="cs-section reveal" id="roadmap">
+      <p class="cs-eyebrow">03 · Product Roadmap</p>
+      <h2 class="cs-h2">6-PHASE PLAN</h2>
+      <div class="roadmap">
+        <div class="roadmap-phase">
+          <div class="phase-num">1</div>
+          <div>
+            <div class="phase-name">Discovery</div>
+            <div class="phase-desc">Stakeholder interviews with e-commerce ops, marketing, and returns teams. Identified return triggers, workflow pain points, and integration constraints with existing PIM/DAM systems.</div>
+          </div>
+        </div>
+        <div class="roadmap-phase">
+          <div class="phase-num">2</div>
+          <div>
+            <div class="phase-name">Data Collection</div>
+            <div class="phase-desc">Defined training data requirements: paired listing images + real-world photos, historical return rates per SKU, and tagged customer reviews for NLP corpus building.</div>
+          </div>
+        </div>
+        <div class="roadmap-phase">
+          <div class="phase-num">3</div>
+          <div>
+            <div class="phase-name">Model Design</div>
+            <div class="phase-desc">Selected and configured the 3-stage pipeline. Defined scoring weights, threshold calibration approach, and fallback logic for edge cases (e.g., single-image listings).</div>
+          </div>
+        </div>
+        <div class="roadmap-phase">
+          <div class="phase-num">4</div>
+          <div>
+            <div class="phase-name">MVP Build</div>
+            <div class="phase-desc">End-to-end pipeline with basic UI: score display, flagging logic, and integration spec for embedding into publish workflow. Internal alpha with synthetic data.</div>
+          </div>
+        </div>
+        <div class="roadmap-phase">
+          <div class="phase-num">5</div>
+          <div>
+            <div class="phase-name">Validation</div>
+            <div class="phase-desc">Confusion matrix testing, human-label agreement scoring, bias checks for studio lighting variance. Measured against ≥85% flag accuracy target.</div>
+          </div>
+        </div>
+        <div class="roadmap-phase">
+          <div class="phase-num">6</div>
+          <div>
+            <div class="phase-name">GTM</div>
+            <div class="phase-desc">Target: e-commerce platforms and fashion brands. Pricing: SaaS per listing scan. Primary buyers: e-commerce ops and marketing teams. Secondary: platform-level integration with Shopify, Magento.</div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- KPIs -->
+    <div class="cs-section reveal" id="metrics">
+      <p class="cs-eyebrow">04 · Metrics & KPIs</p>
+      <h2 class="cs-h2">HOW SUCCESS IS MEASURED</h2>
+      <div class="kpi-grid">
+        <div class="kpi-card">
+          <div class="kpi-value">≥85%</div>
+          <div class="kpi-label">Flag Accuracy</div>
+          <div class="kpi-desc">Pre-publish flags validated against actual return outcomes. Measured via confusion matrix + human-label agreement.</div>
+        </div>
+        <div class="kpi-card">
+          <div class="kpi-value">−10%</div>
+          <div class="kpi-label">Return Rate Reduction</div>
+          <div class="kpi-desc">Primary business KPI. A 10% reduction in return rate saves a mid-size retailer $200K–$500K annually in reverse logistics.</div>
+        </div>
+        <div class="kpi-card">
+          <div class="kpi-value">&lt;24h</div>
+          <div class="kpi-label">Time-to-Fix</div>
+          <div class="kpi-desc">Average time from flag to corrected listing. Tracks whether the tool actually changes behavior, not just flags.</div>
+        </div>
+        <div class="kpi-card">
+          <div class="kpi-value">&lt;5%</div>
+          <div class="kpi-label">False Positive Rate</div>
+          <div class="kpi-desc">Over-flagging erodes trust. Keeping false positives below 5% ensures marketing teams act on flags rather than ignoring them.</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- EVALUATION -->
+    <div class="cs-section reveal" id="evaluation">
+      <p class="cs-eyebrow">05 · Evaluation & Guardrails</p>
+      <h2 class="cs-h2">RESPONSIBLE AI DESIGN</h2>
+      <p class="cs-p">Every AI product needs a clear answer to: <em>what happens when it's wrong?</em> I designed the evaluation framework before building the pipeline — not after.</p>
+
+      <table class="eval-table">
+        <thead>
+          <tr>
+            <th>Risk / Failure Mode</th>
+            <th>Mitigation</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td><strong>Studio lighting bias</strong><br/>Model penalizes professional photography vs. user-generated images even when product is accurate</td>
+            <td>SAM segmentation stage removes background context before comparison. Bias audit on lighting-stratified test set.</td>
+          </tr>
+          <tr>
+            <td><strong>Photography angle variance</strong><br/>Same product photographed from different angles scores as "different"</td>
+            <td>CLIP embeddings are view-invariant for most garment types. Edge cases flagged for human review, not auto-rejection.</td>
+          </tr>
+          <tr>
+            <td><strong>Review language drift</strong><br/>DistilBERT trained on older reviews may miss new terminology or sentiment patterns</td>
+            <td>Quarterly re-training cadence with recent review data. Confidence threshold below which NLP score is excluded from weighting.</td>
+          </tr>
+          <tr>
+            <td><strong>Single-image listings</strong><br/>No second image to compare against</td>
+            <td>Fallback to NLP-only scoring with lower confidence flag. Displayed as "Insufficient data — recommend adding lifestyle image."</td>
+          </tr>
+          <tr>
+            <td><strong>Human override abuse</strong><br/>Marketing teams systematically override flags to hit publish targets</td>
+            <td>Override rates tracked per team and surfaced in weekly ops dashboard. Persistent overriders flagged for review.</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+
+    <!-- BUSINESS CASE -->
+    <div class="cs-section reveal" id="business">
+      <p class="cs-eyebrow">06 · Business Case & GTM</p>
+      <h2 class="cs-h2">THE NUMBERS</h2>
+      <p class="cs-p">Returns cost the fashion industry an estimated <strong>$642 billion annually</strong> in reverse logistics, restocking, and brand erosion. Most of that cost is locked in at the moment of listing — not the moment of purchase.</p>
+      <p class="cs-p"><strong>Target buyer:</strong> Head of E-Commerce Ops or VP of Marketing at a mid-to-large fashion brand doing $50M+ in online revenue. The pain is visceral and the budget is clearly allocated — it's currently going to reverse logistics operations.</p>
+      <p class="cs-p"><strong>Pricing model:</strong> SaaS, per-listing-scan pricing with volume tiers. Enterprise tier includes workflow integration (Shopify, Magento, custom PIM) and dedicated model tuning for brand-specific photography standards.</p>
+      <p class="cs-p"><strong>ROI case:</strong> A brand running 50,000 new listings/year at a 25% return rate, with a 10% reduction from the tool, saves approximately <strong>$350K–$500K in Year 1 logistics costs alone</strong> — excluding the brand trust and customer satisfaction lift.</p>
+    </div>
+
+  </div>
+
+  <!-- SIDEBAR -->
+  <div class="cs-sidebar">
+    <div class="sidebar-section">
+      <div class="sidebar-label">Navigate</div>
+      <div class="sidebar-nav">
+        <a href="#problem">01 · Problem Framing</a>
+        <a href="#architecture">02 · AI Architecture</a>
+        <a href="#roadmap">03 · Product Roadmap</a>
+        <a href="#metrics">04 · KPIs & Metrics</a>
+        <a href="#evaluation">05 · Eval & Guardrails</a>
+        <a href="#business">06 · Business Case</a>
+      </div>
+    </div>
+
+    <div class="sidebar-section">
+      <div class="sidebar-label">Tech Stack</div>
+      <div class="sidebar-tag-list">
+        <span class="sidebar-tag">Meta SAM</span>
+        <span class="sidebar-tag">OpenAI CLIP</span>
+        <span class="sidebar-tag">DistilBERT</span>
+        <span class="sidebar-tag">Computer Vision</span>
+        <span class="sidebar-tag">NLP</span>
+        <span class="sidebar-tag">Python</span>
+      </div>
+    </div>
+
+    <div class="sidebar-section">
+      <div class="sidebar-label">PM Skills Demonstrated</div>
+      <div class="sidebar-tag-list">
+        <span class="sidebar-tag">Problem Framing</span>
+        <span class="sidebar-tag">MVP Scoping</span>
+        <span class="sidebar-tag">Roadmapping</span>
+        <span class="sidebar-tag">KPI Design</span>
+        <span class="sidebar-tag">AI Evaluation</span>
+        <span class="sidebar-tag">GTM Planning</span>
+        <span class="sidebar-tag">Responsible AI</span>
+        <span class="sidebar-tag">Stakeholder Mgmt</span>
+      </div>
+    </div>
+
+    <div class="sidebar-section">
+      <div class="sidebar-label">Key Outcomes</div>
+      <div class="sidebar-outcomes">
+        <div class="sidebar-outcome">
+          <div class="outcome-dot"></div>
+          <div class="outcome-text">Target flag accuracy <strong>≥85%</strong></div>
+        </div>
+        <div class="sidebar-outcome">
+          <div class="outcome-dot"></div>
+          <div class="outcome-text"><strong>$200K–$500K</strong> annual savings estimate per retailer</div>
+        </div>
+        <div class="sidebar-outcome">
+          <div class="outcome-dot"></div>
+          <div class="outcome-text">6-phase roadmap from discovery to GTM</div>
+        </div>
+        <div class="sidebar-outcome">
+          <div class="outcome-dot"></div>
+          <div class="outcome-text">5 documented failure modes with mitigations</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+</div>
+
+<!-- FOOTER -->
+<div class="cs-footer">
+  <h2 class="cs-footer-title">LIKE WHAT<br/>YOU <span>SEE?</span></h2>
+  <p>Let's talk about building HR Technology products at Netflix.</p>
+  <div style="display:flex;gap:16px;justify-content:center;flex-wrap:wrap;">
+    <a class="btn btn-primary" href="mailto:shrutisnewale@gmail.com">shrutisnewale@gmail.com</a>
+    <a class="btn btn-ghost" href="index.html">← Back to Portfolio</a>
+  </div>
+</div>
+
+<script>
+  const reveals = document.querySelectorAll('.reveal');
+  const observer = new IntersectionObserver((entries) => {
+    entries.forEach((e, i) => {
+      if (e.isIntersecting) {
+        setTimeout(() => e.target.classList.add('visible'), i * 60);
+      }
+    });
+  }, { threshold: 0.05 });
+  reveals.forEach(el => observer.observe(el));
+</script>
+</body>
+</html>
